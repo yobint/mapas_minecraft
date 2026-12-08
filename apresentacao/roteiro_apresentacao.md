@@ -1,63 +1,54 @@
 # Roteiro de Apresentação — 15 minutos
 
-## 1. Abertura (0:00–2:00)
-- Pergunta guia: **"Como levar o Cálculo 2 para dentro do Minecraft de forma visual?"**
-- Contexto: o Minecraft gera terrenos com ruído estatístico (Perlin). Vocês trocaram
-  esse ruído por **funções analíticas de duas variáveis**, cujo comportamento é
-  totalmente controlado pelas derivadas parciais.
-- Promessa: no fim, cada montanha, lago e paredão do mundo que vocês vão abrir
-  ao vivo é consequência direta de uma fórmula.
+## 1. Contextualização (0:00–2:30)
+- Pergunta guia: **"Como transformar conceitos de Cálculo Diferencial de Várias Variáveis em um mundo explorável dentro do Minecraft?"**
+- Contexto: jogos como o Minecraft geram relevo com ruído procedural (Perlin/Simplex), uma caixa-preta estatística. Aqui substituímos esse ruído por **funções analíticas suaves** `h(x, z)`, onde cada detalhe da paisagem — altura, rocha, água, vegetação e neve — é consequência direta das derivadas.
+- Relevância na computação: geração procedural de terrenos, computação gráfica (vetores normais e iluminação difusa de Lambert) e otimização numérica (método de Newton).
 
-## 2. A função do terreno (2:00–5:00)
-- Abrir o script, mostrar a definição de `h(x, z)` no topo do `gerador_visual.py`.
-- Explicar a correspondência: no Minecraft, o eixo vertical é `y`, o plano
-  horizontal é `(x, z)`.
-- Mostrar o painel **"Matemática de Cálculo 2"** exibindo `h`, `∂h/∂x` e `∂h/∂z`
-  do preset selecionado.
-- Alternar entre "Ondas" e "Paraboloide" para mostrar que a mesma infraestrutura
-  gera comportamentos completamente diferentes.
+## 2. Modelagem Matemática na Interface (2:30–8:30)
+Abrir o `gerador_visual.py` e mostrar a correspondência entre os **três painéis** e a teoria de Cálculo II:
 
-## 3. Derivadas parciais e gradiente (5:00–9:00)
-- Explicar o vetor gradiente `∇h = (∂h/∂x, ∂h/∂z)` e o módulo `‖∇h‖`.
-- **Painel 3 (heatmap)**: onde `‖∇h‖` é alto, o terreno é íngreme.
-- **Painel 2 (biomas)**: os paredões de pedra coincidem com os picos do heatmap.
-  Esta é a prova visual de que **as derivadas controlam os blocos**.
-- Regras de decisão:
-  - `‖∇h‖` baixo → grama / areia (planícies).
-  - `‖∇h‖` alto → pedra / andesito (paredões).
-  - Mínimos locais (∇h = 0, Hessiana > 0) → água (lagos).
-- Mencionar a Hessiana ao alternar para o preset "Sela" — a Hessiana indefinida
-  no centro cria uma passagem entre montanhas em vez de um lago.
+1. **Função de duas variáveis e curvas de nível (`h(x, z)`):**
+   - No Minecraft, o plano horizontal é `(X, Z)` e a altitude é `Y`.
+   - Mostrar o **Painel 1 (Relevo 3D)** e alternar entre os 4 presets (*Ondas*, *Paraboloide*, *Sela*, *Ilha*), ativando a opção **"Curvas de nível no mapa"**.
+2. **Derivadas parciais, regra da cadeia e vetor gradiente (`∇h`):**
+   - Mostrar o painel de fórmulas analíticas (`∂h/∂x`, `∂h/∂z`) e a **regra da cadeia** usada na conversão de escala: `∂Y/∂X = (v / 12,8) · ∂h/∂x`.
+   - No **Painel 2 (Curvas de nível + vetores `∇h`)**: mostrar que as setas de `∇h` são sempre perpendiculares às curvas de nível e apontam na direção de maior subida.
+   - Regra dos blocos pela norma do gradiente:
+     - inclinação `≥ 1,0` (45°) → **pedra**;
+     - inclinação `≥ 0,7` (35°) → **andesito**;
+     - inclinação baixa → **grama / areia**.
+3. **Pontos críticos e Matriz Hessiana (`∇h = 0`):**
+   - O programa encontra `∇h = (0, 0)` numericamente pelo **método de Newton** em 2D e classifica cada ponto por `D = h_xx·h_zz − (h_xz)²`:
+     - **Mínimo local** (`D > 0`, `h_xx > 0`) → preenche a bacia com **água** (lago) + bloco de **diamante** no fundo (*Paraboloide* e *Ondas*).
+     - **Máximo local** (`D > 0`, `h_xx < 0`) → pico marcado com bloco de **ouro** (*Ilha* e *Ondas*).
+     - **Ponto de sela** (`D < 0`) → passagem entre montanhas marcada com **esmeralda** — **não forma lago** (*Sela* e *Ondas*).
+4. **Plano tangente, vetor normal e produto escalar (`N̂ · L̂`):**
+   - A partir das derivadas parciais construímos o vetor normal `N = (−∂Y/∂X, 1, −∂Y/∂Z)` e fazemos o produto escalar com o vetor do sol `L̂`.
+   - Mover o slider **"Sol azimute"** ao vivo e mostrar no **Painel 3** o lado ensolarado (flores e árvores) e o lado sombreado (musgo, podzol e neve) girarem em tempo real.
 
-## 4. O código em Python (9:00–11:00)
-- Mostrar rapidamente a estrutura do script: `PRESETS` → `atualizar_grafico` →
-  `gerar_pacote`.
-- Destacar que o Python **não coloca blocos um a um**. Ele gera duas imagens
-  (`heightmap.png` e `biomemap.png`) que o mod NovoAtlas interpreta.
-- Demonstrar a geração do pacote: clicar em **"Gerar Pacote Completo"** e
-  mostrar a caixa de diálogo com o caminho de saída.
+## 3. Arquitetura do Código (8:30–10:30)
+- Mostrar brevemente a separação limpa em módulos:
+  - `calculo.py`: fórmulas analíticas, gradiente, Newton/Hessiana, enchimento de bacias e iluminação — usado igualmente pela pré-visualização e pelo jogo.
+  - `minecraft_export.py`: grava os `256 × 256` blocos (256 chunks) diretamente no formato binário **NBT/Anvil** (`region/r.0.0.mca`) do Minecraft Java Vanilla — **sem nenhum mod** — e gera o datapack de tour.
+  - `gerador_visual.py` e `gerar_mundo.py`: interface gráfica e linha de comando.
 
-## 5. Demonstração ao vivo no Minecraft (11:00–14:00)
-- Abrir o jogo já no mundo gerado com o preset escolhido.
-- **3 pontos de parada obrigatórios:**
-  1. **Montanha íngreme** — "Aqui `‖∇h‖` ultrapassou 0.5, por isso o bloco é
-     pedra em vez de grama."
-  2. **Lago** — "Aqui `∇h = (0, 0)` e a Hessiana é positiva: mínimo local.
-     Por isso a água."
-  3. **Encosta com grama** — "Aqui o gradiente é baixo, o terreno é plano,
-     então a superfície é grama."
-- Se possível, usar shaders para realçar o relevo.
+## 4. Demonstração Prática ao Vivo no Minecraft (10:30–14:00)
+- Abrir o mundo Superplano já gerado (ex.: preset **Ondas**, que reúne máximos, mínimos e selas no mesmo mapa).
+- Executar no chat:
+  ```
+  /function calculo2:inicio
+  ```
+- O chat exibe a fórmula e links clicáveis para cada ponto crítico. Fazer o tour pelos pontos:
+  1. **Mínimo local (diamante / lago)** — mostrar no chat `D > 0` e `h_xx > 0`, explicando por que a bacia acumulou água.
+  2. **Ponto de sela (esmeralda)** — mostrar `D < 0` (sobe em uma direção, desce na perpendicular) e observar que não há lago.
+  3. **Máximo local (ouro / pico)** — mostrar `D > 0` e `h_xx < 0`, neve no topo, paredões de andesito/pedra onde `‖∇h‖` é alto, e o contraste entre a encosta voltada ao sol (flores/árvores) e a encosta na sombra (podzol/musgo).
 
-## 6. Conclusão (14:00–15:00)
-- Retomar a pergunta inicial.
-- Mensagem final: **"Cada bloco deste mundo é a consequência visual de uma
-  derivada parcial. Não colocamos nenhuma montanha manualmente."**
-- Convite: o repositório está aberto no GitHub (`mapas_minecraft`) e qualquer
-  pessoa pode clonar, rodar o script e gerar seu próprio mundo a partir de
-  outra função `h(x, z)`.
+## 5. Conclusão e Desdobramentos (14:00–15:00)
+- Retomar a conexão teoria ↔ código: *"Nenhum bloco foi colocado à mão — cada lago, encosta rochosa, flor ou mancha de neve saiu diretamente de uma derivada."*
+- **Limitações atuais:** discretização em grade inteira de blocos (efeito escada em rampas muito suaves), área fixa de `256 × 256` (uma região `.mca`) e funções predefinidas em `calculo.py`.
+- **Possíveis expansões:** simular rios seguindo curvas integrais de `−∇h` (descida mais íngreme), permitir digitar qualquer função `h(x, z)` com derivação simbólica (`SymPy`) e aplicar multiplicadores de Lagrange para posicionar construções sob restrições de altitude/inclinação.
 
 ## Plano B
-- Se o Minecraft não abrir ao vivo, mostrar os prints das três janelas do gerador
-  (relevo, biomas, gradiente) e o `mundo_calculo.json` gerado.
-- Se o script travar, abrir diretamente o `datapack_pronto` já commitado no
-  repositório e copiar para a pasta `datapacks` do mundo de teste.
+- Se o Minecraft não abrir na máquina da apresentação, a própria interface `gerador_visual.py` já exibe os 3 painéis com as cores exatas dos blocos, a tabela da Hessiana e o movimento do sol ao vivo.
+- Também é útil gravar previamente um vídeo curto (1 min) voando pelo mundo no Minecraft como backup.
