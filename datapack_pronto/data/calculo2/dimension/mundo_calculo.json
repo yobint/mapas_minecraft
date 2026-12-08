@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "novoatlas:image_map",
+    "map_info": "calculo2:mundo_calculo",
+    "settings": "minecraft:overworld",
+    "underground_density_function": "novoatlas:caves",
+    "biome_source": {
+      "type": "novoatlas:biome_cell_color_map",
+      "map_info": "calculo2:mundo_calculo",
+      "default_biome": "minecraft:plains"
+    }
+  }
+}
