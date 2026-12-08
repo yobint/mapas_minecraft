@@ -1,10 +1,3 @@
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
-.idea/
-.vscode/
-.DS_Store
-*.log
+numpy>=1.24
+Pillow>=10.0
+matplotlib>=3.7
