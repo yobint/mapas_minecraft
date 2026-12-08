@@ -24,12 +24,19 @@ PASTA_SAIDA = BASE_DIR / "datapack_pronto" / "data" / "calculo2" / "novoatlas"
 PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
 
 # ============================================================
+# JANELA PRINCIPAL (precisa existir ANTES de qualquer variável Tk)
+# ============================================================
+root = tk.Tk()
+root.title("Gerador de Terreno — Cálculo 2 no Minecraft")
+root.geometry("1300x780")
+
+# ============================================================
 # PARÂMETROS E PRESETS
 # ============================================================
-amplitude = tk.DoubleVar(value=15.0)
-freq_x = tk.DoubleVar(value=8.0)
-freq_z = tk.DoubleVar(value=8.0)
-preset_var = tk.StringVar(value="Ondas")
+amplitude = tk.DoubleVar(master=root, value=15.0)
+freq_x = tk.DoubleVar(master=root, value=8.0)
+freq_z = tk.DoubleVar(master=root, value=8.0)
+preset_var = tk.StringVar(master=root, value="Ondas")
 
 PRESETS = {
     "Ondas": {
@@ -201,17 +208,15 @@ def gerar_pacote():
 
 
 # ============================================================
-# INTERFACE TKINTER
+# WIDGETS DA INTERFACE
 # ============================================================
-root = tk.Tk()
-root.title("Gerador de Terreno — Cálculo 2 no Minecraft")
-root.geometry("1300x780")
-
 # -------- Barra superior: preset + sliders + botão --------
 frame_top = ttk.Frame(root, padding=10)
 frame_top.pack(fill=tk.X)
 
-ttk.Label(frame_top, text="Função h(x,z):", font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
+ttk.Label(frame_top, text="Função h(x,z):",
+          font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
+
 combo = ttk.Combobox(
     frame_top,
     textvariable=preset_var,
@@ -220,7 +225,8 @@ combo = ttk.Combobox(
     width=14,
 )
 combo.pack(side=tk.LEFT, padx=(5, 15))
-combo.bind("<<ComboboxSelected>>", lambda e: [atualizar_math_panel(), atualizar_grafico()])
+combo.bind("<<ComboboxSelected>>",
+           lambda e: [atualizar_math_panel(), atualizar_grafico()])
 
 ttk.Label(frame_top, text="Amplitude:").pack(side=tk.LEFT)
 tk.Scale(frame_top, from_=5, to=30, orient=tk.HORIZONTAL, variable=amplitude,
@@ -238,9 +244,11 @@ ttk.Button(frame_top, text="▶ Gerar Pacote Completo",
            command=gerar_pacote).pack(side=tk.RIGHT, padx=(10, 0))
 
 # -------- Painel de fórmulas --------
-frame_math = ttk.LabelFrame(root, text="Matemática de Cálculo 2 (preset selecionado)",
+frame_math = ttk.LabelFrame(root,
+                            text="Matemática de Cálculo 2 (preset selecionado)",
                             padding=10)
 frame_math.pack(fill=tk.X, padx=10, pady=(0, 8))
+
 lbl_math = ttk.Label(frame_math, font=("Consolas", 10), justify=tk.LEFT)
 lbl_math.pack(anchor="w")
 
@@ -257,7 +265,9 @@ fig.tight_layout()
 canvas = FigureCanvasTkAgg(fig, master=frame_fig)
 canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
-# -------- Inicialização --------
+# ============================================================
+# INICIALIZAÇÃO
+# ============================================================
 atualizar_math_panel()
 atualizar_grafico()
 
